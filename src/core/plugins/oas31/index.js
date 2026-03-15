@@ -46,6 +46,7 @@ import {
   selectExternalDocsUrlField,
   selectExternalDocsUrl,
   selectWebhooksOperations,
+  selectWebhooksOperationsByTag,
   selectJsonSchemaDialectField,
   selectJsonSchemaDialectDefault,
   selectSchemas,
@@ -143,6 +144,7 @@ const OAS31Plugin = ({ fn }) => {
 
           webhooks: createOnlyOAS31Selector(selectWebhooks),
           selectWebhooksOperations: createOnlyOAS31Selector(createSystemSelector(selectWebhooksOperations)), // prettier-ignore
+          selectWebhooksOperationsByTag: createOnlyOAS31Selector(createSystemSelector(selectWebhooksOperationsByTag)), // prettier-ignore
 
           selectJsonSchemaDialectField,
           selectJsonSchemaDialectDefault,

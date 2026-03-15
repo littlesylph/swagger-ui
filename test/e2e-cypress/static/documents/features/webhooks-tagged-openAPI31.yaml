@@ -1,0 +1,70 @@
+openapi: 3.1.0
+info:
+  title: OpenAPI 3.1 Webhooks with Tags
+  version: 1.0.0
+  description: Test webhooks grouped by tags
+webhooks:
+  newPet:
+    post:
+      tags:
+        - pets
+      summary: New pet notification
+      requestBody:
+        description: Information about a new pet in the system
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Pet"
+      responses:
+        "200":
+          description: Return a 200 status to indicate that the data was received successfully
+  petAdopted:
+    post:
+      tags:
+        - pets
+      summary: Pet adopted notification
+      requestBody:
+        description: Information about a pet being adopted
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Pet"
+      responses:
+        "200":
+          description: OK
+  orderCreated:
+    post:
+      tags:
+        - orders
+      summary: Order created notification
+      requestBody:
+        description: Information about a new order
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Order"
+      responses:
+        "200":
+          description: OK
+  systemAlert:
+    post:
+      summary: System alert (no tag)
+      responses:
+        "200":
+          description: OK
+components:
+  schemas:
+    Pet:
+      type: object
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+        quantity:
+          type: integer

@@ -1,7 +1,7 @@
 /**
  * @prettier
  */
-import { List, Map } from "immutable"
+import { List, Map, OrderedMap } from "immutable"
 import { createSelector } from "reselect"
 
 import { safeBuildUrl } from "core/utils/url"
@@ -50,6 +50,62 @@ export const selectWebhooksOperations = createSelector(
       .groupBy((operationDTO) => operationDTO.path)
       .map((operations) => operations.toArray())
       .toObject()
+)
+
+const DEFAULT_WEBHOOK_TAG = "default"
+
+/**
+ * Groups webhook operations by their tags, similar to how
+ * `operationsWithTags` works for path operations.
+ * Each webhook operation's tags are read from the operation object.
+ * Operations without tags are grouped under "default".
+ */
+export const selectWebhooksOperationsByTag = createSelector(
+  [
+    (state, system) => system.specSelectors.webhooks(),
+    (state, system) => system.specSelectors.validOperationMethods(),
+    (state, system) => system.specSelectors.specResolvedSubtree(["webhooks"]),
+  ],
+  (webhooks, validOperationMethods) => {
+    let taggedMap = OrderedMap()
+
+    webhooks.forEach((pathItem, pathItemName) => {
+      if (!Map.isMap(pathItem)) return
+
+      pathItem.entrySeq().forEach(([method, operation]) => {
+        if (!validOperationMethods.includes(method)) return
+
+        const op = Map({
+          operation,
+          method,
+          path: pathItemName,
+          specPath: List(["webhooks", pathItemName, method]),
+        })
+
+        const tags = Map.isMap(operation)
+          ? operation.get("tags", List())
+          : List()
+
+        if (!tags || tags.size === 0) {
+          taggedMap = taggedMap.update(
+            DEFAULT_WEBHOOK_TAG,
+            List(),
+            (ar) => ar.push(op)
+          )
+        } else {
+          tags.forEach((tag) => {
+            taggedMap = taggedMap.update(
+              tag,
+              List(),
+              (ar) => ar.push(op)
+            )
+          })
+        }
+      })
+    })
+
+    return taggedMap
+  }
 )
 
 export const license = () => (system) => {
